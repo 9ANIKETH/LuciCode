@@ -1,0 +1,264 @@
+﻿'use strict';
+
+const Store = require('electron-store');
+const crypto = require('crypto');
+const { safeStorage } = require('electron');
+
+const DEFAULT_SETTINGS = {
+  baseUrl: 'http://127.0.0.1:20128/v1',
+  apiKey: '',
+  model: '',
+  temperature: 0.4,
+  maxSteps: 30,
+  autoApproveReads: true,
+  autoApproveWrites: false,
+  autoApproveCommands: false,
+  autoStartRouter: true,
+  theme: 'dark',
+  recentModels: [],
+  lastWorkspace: ''
+};
+
+const SETTING_KEYS = new Set(Object.keys(DEFAULT_SETTINGS));
+
+const db = new Store({
+  name: 'config',
+  defaults: {
+    settings: { ...DEFAULT_SETTINGS },
+    sessions: [],
+    workspaces: []
+  }
+});
+
+const ENC_PREFIX = 'enc:v1:';
+
+function pickKnownSettings(source, base) {
+  const out = { ...(base || DEFAULT_SETTINGS) };
+  if (!source || typeof source !== 'object') return out;
+  for (const key of SETTING_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(source, key)) out[key] = source[key];
+  }
+  return out;
+}
+
+function canEncrypt() {
+  try {
+    return safeStorage && typeof safeStorage.isEncryptionAvailable === 'function' && safeStorage.isEncryptionAvailable();
+  } catch {
+    return false;
+  }
+}
+
+function encryptSecret(plain) {
+  const text = String(plain || '');
+  if (!text) return '';
+  if (!canEncrypt()) return text;
+  try {
+    return ENC_PREFIX + safeStorage.encryptString(text).toString('base64');
+  } catch {
+    return text;
+  }
+}
+
+function decryptSecret(value) {
+  const text = String(value || '');
+  if (!text) return '';
+  if (!text.startsWith(ENC_PREFIX)) return text;
+  if (!canEncrypt()) return '';
+  try {
+    return safeStorage.decryptString(Buffer.from(text.slice(ENC_PREFIX.length), 'base64'));
+  } catch {
+    return '';
+  }
+}
+
+let migratedApiKey = false;
+function migrateApiKeyIfNeeded(rawSettings) {
+  if (migratedApiKey) return rawSettings;
+  const raw = rawSettings && typeof rawSettings.apiKey === 'string' ? rawSettings.apiKey : '';
+  if (!raw || raw.startsWith(ENC_PREFIX)) {
+    migratedApiKey = true;
+    return rawSettings;
+  }
+  if (!canEncrypt()) {
+    // Try again later (e.g. after app ready) when encryption may become available.
+    return rawSettings;
+  }
+  try {
+    const encrypted = encryptSecret(raw);
+    if (encrypted && encrypted.startsWith(ENC_PREFIX)) {
+      const next = { ...(rawSettings || {}), apiKey: encrypted };
+      db.set('settings', next);
+      migratedApiKey = true;
+      return next;
+    }
+  } catch {
+    /* keep plaintext if migration fails */
+  }
+  migratedApiKey = true;
+  return rawSettings;
+}
+
+function rawSettings() {
+  const stored = db.get('settings') || {};
+  const migrated = migrateApiKeyIfNeeded(stored) || stored;
+  const picked = pickKnownSettings(migrated, DEFAULT_SETTINGS);
+  // Prefer encrypted/migrated key, then fall back to stored
+  const migratedKey = migrated && typeof migrated.apiKey === 'string' ? migrated.apiKey : '';
+  const storedKey = stored && typeof stored.apiKey === 'string' ? stored.apiKey : '';
+  picked.apiKey = migratedKey || storedKey || '';
+  return picked;
+}
+
+function settings() {
+  const s = rawSettings();
+  return { ...s, apiKey: decryptSecret(s.apiKey) };
+}
+
+function publicSettings() {
+  const s = settings();
+  const hasApiKey = Boolean(s.apiKey);
+  // Never expose secrets or internal service/model details to the renderer.
+  const { apiKey, baseUrl, model, recentModels, autoStartRouter, ...rest } = s;
+  return { ...rest, apiKey: '', hasApiKey };
+}
+
+function saveSettings(patch) {
+  const current = settings();
+  const safePatch = pickKnownSettings(patch || {}, current);
+  const next = { ...DEFAULT_SETTINGS, ...current, ...safePatch };
+
+  if (patch && Object.prototype.hasOwnProperty.call(patch, 'apiKey')) {
+    const incoming = String(patch.apiKey || '').trim();
+    if (incoming) {
+      next.apiKey = incoming;
+    } else {
+      // Empty value keeps existing key (prevents accidental wipe)
+      next.apiKey = current.apiKey || '';
+    }
+  } else {
+    next.apiKey = current.apiKey || '';
+  }
+
+  // Clamp/sanitize a few values
+  if (!['light', 'dark'].includes(next.theme)) next.theme = 'dark';
+  next.maxSteps = Math.min(Math.max(1, Number(next.maxSteps) || 30), 100);
+  const temp = Number(next.temperature);
+  next.temperature = Number.isFinite(temp) ? Math.min(Math.max(0, temp), 2) : 0.4;
+  if (!Array.isArray(next.recentModels)) next.recentModels = [];
+  next.recentModels = next.recentModels.filter((m) => typeof m === 'string' && m).slice(0, 12);
+  next.baseUrl = String(next.baseUrl || DEFAULT_SETTINGS.baseUrl).trim() || DEFAULT_SETTINGS.baseUrl;
+  next.model = typeof next.model === 'string' ? next.model : '';
+  next.lastWorkspace = typeof next.lastWorkspace === 'string' ? next.lastWorkspace : '';
+
+  const toStore = { ...DEFAULT_SETTINGS, ...next };
+  toStore.apiKey = encryptSecret(next.apiKey);
+  db.set('settings', toStore);
+  return publicSettings();
+}
+
+function sessions() {
+  return db.get('sessions') || [];
+}
+
+function getSession(id) {
+  return sessions().find((s) => s.id === id) || null;
+}
+
+function createSession({ workspace = '', model = '', title = 'New session' } = {}) {
+  const now = Date.now();
+  const session = {
+    id: 'ses_' + crypto.randomUUID(),
+    title,
+    workspace,
+    model,
+    messages: [],
+    todos: [],
+    createdAt: now,
+    updatedAt: now
+  };
+  const list = sessions();
+  list.unshift(session);
+  db.set('sessions', list);
+  return session;
+}
+
+function saveSession(session) {
+  if (!session || !session.id) return null;
+  const list = sessions();
+  const idx = list.findIndex((s) => s.id === session.id);
+  const record = {
+    ...session,
+    updatedAt: Date.now(),
+    messages: Array.isArray(session.messages) ? session.messages : [],
+    todos: Array.isArray(session.todos) ? session.todos : []
+  };
+  if (idx === -1) list.unshift(record);
+  else list[idx] = record;
+  db.set('sessions', list);
+  return record;
+}
+
+function deleteSession(id) {
+  const list = sessions().filter((s) => s.id !== id);
+  db.set('sessions', list);
+  return true;
+}
+
+function renameSession(id, title) {
+  const list = sessions();
+  const session = list.find((s) => s.id === id);
+  if (!session) return null;
+  session.title = String(title || '').trim().slice(0, 120) || 'Untitled';
+  session.updatedAt = Date.now();
+  db.set('sessions', list);
+  return session;
+}
+
+function workspaces() {
+  return db.get('workspaces') || [];
+}
+
+function addWorkspace(dir) {
+  const list = workspaces();
+  if (!list.includes(dir)) {
+    list.unshift(dir);
+    db.set('workspaces', list.slice(0, 12));
+  }
+  return workspaces();
+}
+
+function removeWorkspace(dir) {
+  db.set('workspaces', workspaces().filter((w) => w !== dir));
+  return workspaces();
+}
+
+function sessionSummaries() {
+  return sessions().map((s) => ({
+    id: s.id,
+    title: s.title,
+    workspace: s.workspace,
+    todos: (s.todos || []).length,
+    messages: (s.messages || []).length,
+    createdAt: s.createdAt,
+    updatedAt: s.updatedAt
+  }));
+}
+
+module.exports = {
+  DEFAULT_SETTINGS,
+  settings,
+  publicSettings,
+  saveSettings,
+  sessions,
+  sessionSummaries,
+  getSession,
+  createSession,
+  saveSession,
+  deleteSession,
+  renameSession,
+  workspaces,
+  addWorkspace,
+  removeWorkspace
+};
+
