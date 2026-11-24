@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'self' blob: data:; base-uri 'none'; form-action 'none'"
+  />
+  <title>LucidCode</title>
+  <script src="theme-boot.js"></script>
+  <link rel="stylesheet" href="vendor/hljs-theme.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <defs>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M8 2v6"/><path d="M16 2v6"/><path d="M6 8h12v4a6 6 0 0 1-12 0z"/><path d="M12 18v4"/></symbol>
+      <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M19.4 14a2 2 0 0 0 0-4h-1.4a2 2 0 0 1-2-2V6.6a2 2 0 0 0-4 0V8a2 2 0 0 1-2 2H8.6a2 2 0 0 0 0 4H10a2 2 0 0 1 2 2v1.4a2 2 0 0 0 4 0V16a2 2 0 0 1 2-2z"/></symbol>
+      <symbol id="i-files" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 3l3 3M14 6l3 3"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V5h6v2M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7.5 9.5 3 2.5-3 2.5M13 15h4"/></symbol>
+      <symbol id="i-read" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8.5 4.5 4 4.5v14c4.5 0 6.5.5 8 2 1.5-1.5 3.5-2 8-2v-14c-4.5 0-6.5.5-8 2z"/><path d="M12 6.5v14"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19 6v6c0 4.2-3 7.5-7 9-4-1.5-7-4.8-7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2 5.6L20 11l-6 2.4L12 19l-2-5.6L4 11l6-2.4z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+      <symbol id="i-bug" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="12" rx="5"/><path d="M9 5.5 8 4M15 5.5 16 4M3 11h4M17 11h4M3 17h4M17 17h4M12 7v12"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-attach" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></symbol>
+      <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="m2 2 20 20"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand drag">
+        <div class="brand-mark" aria-label="Lucas AI">
+          <img class="brand-icon icon-for-dark" src="assets/icon_light.png" alt="" />
+          <img class="brand-icon icon-for-light" src="assets/icon_dark.png" alt="" />
+        </div>
+        <div class="brand-text">
+          <strong>Lucas AI</strong>
+          <span>AI coding companion</span>
+        </div>
+        <button class="icon-btn no-drag" id="collapseBtn" title="Collapse sidebar (Ctrl+B)">
+          <svg class="ico"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+
+      <div class="side-pad">
+        <button class="btn primary wide" id="newChatBtn">
+          <svg class="ico"><use href="#i-plus"/></svg>
+          New session
+        </button>
+
+        <div class="workspace-box">
+          <button class="workspace-btn" id="workspaceBtn">
+            <svg class="ico"><use href="#i-folder"/></svg>
+            <span class="ws-name" id="wsName">Open a folder</span>
+            <svg class="ico chev"><use href="#i-chevron"/></svg>
+          </button>
+          <div class="menu workspace-menu hidden" id="workspaceMenu"></div>
+        </div>
+      </div>
+
+      <div class="side-label">Sessions</div>
+      <div class="session-list" id="sessionList"></div>
+
+      <div class="side-foot">
+        <button class="status-row" id="routerStatusRow" title="Checking network...">
+          <svg class="ico net-ico off" id="routerNet"><use href="#i-wifi-off"/></svg>
+          <span class="status-text" id="routerLabel"></span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="titlebar drag">
+        <div class="tb-left no-drag">
+          <button class="icon-btn" id="sidebarToggle" title="Toggle sidebar (Ctrl+B)">
+            <svg class="ico"><use href="#i-menu"/></svg>
+          </button>
+          <div class="crumbs">
+            <span id="crumbWs">Lucas AI</span>
+            <span class="sep">/</span>
+            <span id="crumbSession" class="crumb-title">New session</span>
+          </div>
+        </div>
+        <div class="tb-right no-drag">
+          <button class="icon-btn" id="settingsBtn" title="Settings (Ctrl+,)">
+            <svg class="ico"><use href="#i-sliders"/></svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" title="Switch to light mode (Ctrl+Shift+T)">
+            <svg class="ico"><use href="#i-sun"/></svg>
+          </button>
+          <button class="icon-btn" id="contextToggle" title="Files & tasks (Ctrl+J)">
+            <svg class="ico"><use href="#i-files"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="body">
+        <div class="chat-column">
+          <section class="chat-wrap" id="chatWrap">
+            <div class="welcome" id="welcome">
+              <div class="welcome-inner">
+                <div class="hero-logo" aria-label="Lucas AI">
+                  <img class="hero-icon icon-for-dark" src="assets/icon_light.png" alt="" />
+                  <img class="hero-icon icon-for-light" src="assets/icon_dark.png" alt="" />
+                </div>
+                <h1>Build with <span class="grad">Lucas AI</span></h1>
+                <p class="hero-sub">
+                  Hi, I&rsquo;m Lucas AI &mdash; your AI coding companion. I read your project, write code, run commands
+                  and check my own work. Open a folder, then tell me what to build or fix.
+                </p>
+
+                <button class="start-card" id="welcomeOpenFolder">
+                  <span class="start-ico"><svg class="ico"><use href="#i-folder"/></svg></span>
+                  <span class="start-body">
+                    <strong>Open a project folder</strong>
+                    <small id="welcomeFolderText">Lucas AI works inside the folder you choose.</small>
+                  </span>
+                  <span class="start-action">Open folder</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="messages" id="messages"></div>
+          </section>
+
+          <footer class="composer-wrap">
+            <div class="composer" id="composer">
+              <div class="chat-queue hidden" id="chatQueue"></div>
+              <div class="attachments hidden" id="attachments"></div>
+              <textarea id="input" rows="1" placeholder="Ask Lucas AI to build, fix, or explain something..."></textarea>
+              <div class="composer-row">
+                <div class="composer-left">
+                  <button type="button" class="chip" id="attachBtn" title="Import any file or extension (+)">
+                    <svg class="ico"><use href="#i-plus"/></svg>
+                    <span>Import</span>
+                  </button>
+                  <input type="file" id="fileInput" multiple tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;" />
+                  <button type="button" class="chip" id="composerFolder">
+                    <svg class="ico"><use href="#i-folder"/></svg>
+                    <span id="composerFolderName">No folder</span>
+                  </button>
+                  <span class="hint" id="composerHint"></span>
+                </div>
+                <div class="composer-right">
+                  <span class="kbd-hint">Enter send &middot; Shift+Enter newline</span>
+                  <button type="button" class="chip" id="queueBtn" title="Session task queue and prompt history">
+                    <svg class="ico"><use href="#i-list"/></svg>
+                    <span>Queue</span>
+                    <span class="qcount hidden" id="queueCount">0</span>
+                  </button>
+                  <button class="btn danger hidden" id="stopBtn">
+                    <svg class="ico"><use href="#i-stop"/></svg> Stop
+                  </button>
+                  <button class="btn primary send" id="sendBtn">
+                    Send <svg class="ico"><use href="#i-send"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="composer-foot">
+              <span id="tokenInfo">Ready</span>
+              <span class="mono" id="footerBrand">Lucas AI</span>
+            </div>
+          </footer>
+        </div>
+
+        <aside class="context-panel" id="contextPanel">
+          <div class="cp-head">
+            <div class="cp-tabs">
+              <button class="cp-tab active" data-tab="files">Files</button>
+              <button class="cp-tab" data-tab="tasks">Tasks <span class="badge hidden" id="taskBadge">0</span></button>
+            </div>
+            <button class="icon-btn small" id="refreshTree" title="Refresh files">
+              <svg class="ico"><use href="#i-refresh"/></svg>
+            </button>
+          </div>
+          <div class="cp-body" id="cpFiles"></div>
+          <div class="cp-body hidden" id="cpTasks">
+            <div class="task-compose">
+              <input type="text" id="taskInput" placeholder="Add a task (one by one)..." maxlength="500" />
+              <button type="button" class="btn primary small" id="taskAddBtn" title="Add task">Add</button>
+            </div>
+            <div class="task-queue" id="taskQueueList"></div>
+            <div class="task-agent hidden" id="taskAgentWrap"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal hidden" id="settingsModal">
+    <div class="modal-card settings-card">
+      <div class="modal-head">
+        <div>
+          <h2>Settings</h2>
+          <p>Preferences, shortcuts, and information</p>
+        </div>
+        <button class="icon-btn" data-close="settingsModal" title="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body settings-body" id="settingsBody"></div>
+    </div>
+  </div>
+
+  <!-- Approval -->
+  <div class="modal hidden" id="approvalModal">
+    <div class="modal-card approval-card">
+      <div class="modal-head">
+        <div class="approval-title">
+          <span class="approval-ico"><svg class="ico"><use href="#i-shield"/></svg></span>
+          <div>
+            <h2 id="approvalTitle">Permission needed</h2>
+            <p id="approvalSubtitle">Lucas AI wants to use a tool.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <pre class="approval-detail" id="approvalDetail"></pre>
+      </div>
+      <div class="modal-foot">
+        <div class="foot-links"><span class="muted" id="approvalKind"></span></div>
+        <div class="foot-actions">
+          <button class="btn ghost" id="denyBtn">Deny</button>
+          <button class="btn ghost" id="alwaysBtn">Always allow</button>
+          <button class="btn primary" id="allowBtn">Allow once</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- File preview -->
+  <div class="modal hidden" id="fileModal">
+    <div class="modal-card file-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="fileTitle">File</h2>
+          <p id="filePath" class="mono"></p>
+        </div>
+        <div class="file-actions">
+          <div class="preview-toggle hidden" id="filePreviewToggle">
+            <button type="button" class="ptab active" data-mode="code">Code</button>
+            <button type="button" class="ptab" data-mode="preview">Preview</button>
+          </div>
+          <button class="btn ghost small" id="fileReveal">Reveal</button>
+          <button class="btn ghost small" id="fileOpen">Open in editor</button>
+          <button class="icon-btn" data-close="fileModal"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-body file-body">
+        <pre id="fileCodeWrap"><code class="hljs" id="fileCode"></code></pre>
+        <div class="file-preview hidden" id="filePreviewPane"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+
+  <script src="vendor/marked.umd.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
